@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Cart Simple - Coffee Shop</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test-card { background: white; padding: 20px; margin: 10px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; background: #c49b3f; color: white; border: none; border-radius: 5px; }
+        button:hover { background: #a78432; }
+        .popup-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .popup-content { background: white; padding: 30px; border-radius: 15px; max-width: 400px; width: 90%; }
+        .close-btn { float: right; font-size: 24px; cursor: pointer; }
+        .cart-item { padding: 10px; margin: 5px 0; background: #f8f9fa; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Cart Functionality</h1>
+    
+    <div class="test-card info">
+        <h3>Status Test:</h3>
+        <div id="test-status">Memuat...</div>
+    </div>
+    
+    <!-- Simulasi Menu Cards -->
+    <div class="test-card">
+        <h3>Test Menu Items:</h3>
+        
+        <div class="card hot" data-id="1" data-nama="Americano" data-harga="22000">
+            <h4>Americano - Rp 22.000</h4>
+            <button class="add-to-cart">Tambah ke Keranjang</button>
+        </div>
+        
+        <div class="card cold" data-id="2" data-nama="Iced Latte" data-harga="24000">
+            <h4>Iced Latte - Rp 24.000</h4>
+            <button class="add-to-cart">Tambah ke Keranjang</button>
+        </div>
+    </div>
+    
+    <!-- Cart Controls -->
+    <div class="test-card">
+        <h3>Cart Controls:</h3>
+        <button id="openCartBtn">🛒 Lihat Keranjang</button>
+        <button onclick="clearCart()">🗑️ Kosongkan Keranjang</button>
+        <button onclick="showCartData()">📊 Show Cart Data</button>
+    </div>
+    
+    <!-- List Pembelian -->
+    <div class="test-card">
+        <h3>Daftar Pembelian:</h3>
+        <div id="listItems"></div>
+        <p><strong>Total: Rp <span id="totalBelanja">0</span></strong></p>
+        <button id="checkoutBtn">Checkout</button>
+    </div>
+    
+    <!-- Cart Popup -->
+    <div id="cartPopup" class="popup-overlay">
+        <div class="popup-content">
+            <span id="closeCartBtn" class="close-btn">&times;</span>
+            <h2>Keranjang Anda</h2>
+            <div id="cartItems"></div>
+            <p><strong>Total: Rp <span id="cartTotal">0</span></strong></p>
+            <button id="checkoutBtnPopup">Checkout</button>
+        </div>
+    </div>
+    
+    <!-- Test Results -->
+    <div class="test-card">
+        <h3>Console Log:</h3>
+        <div id="console-log" style="background: #000; color: #0f0; padding: 10px; font-family: monospace; height: 200px; overflow-y: auto;"></div>
+    </div>
+    
+    <script>
+        // Override console.log untuk menampilkan di halaman
+        const originalLog = console.log;
+        const originalError = console.error;
+        const logContainer = document.getElementById('console-log');
+        
+        function addToLog(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#f00' : '#0f0';
+            logContainer.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToLog(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToLog(args.join(' '), 'error');
+        };
+        
+        // Test functions
+        function clearCart() {
+            if (typeof cart !== 'undefined') {
+                cart = [];
+                if (typeof updateListBelanja === 'function') updateListBelanja();
+                console.log('Cart cleared');
+            } else {
+                console.error('Cart variable not found');
+            }
+        }
+        
+        function showCartData() {
+            if (typeof cart !== 'undefined') {
+                console.log('Current cart data:', JSON.stringify(cart, null, 2));
+            } else {
+                console.error('Cart variable not found');
+            }
+        }
+        
+        // Test status
+        function updateTestStatus() {
+            const statusDiv = document.getElementById('test-status');
+            let status = [];
+            
+            // Check variables
+            if (typeof cart !== 'undefined') status.push('✅ Cart variable');
+            else status.push('❌ Cart variable');
+            
+            // Check functions
+            if (typeof openCart === 'function') status.push('✅ openCart function');
+            else status.push('❌ openCart function');
+            
+            if (typeof closeCart === 'function') status.push('✅ closeCart function');
+            else status.push('❌ closeCart function');
+            
+            if (typeof updateCart === 'function') status.push('✅ updateCart function');
+            else status.push('❌ updateCart function');
+            
+            // Check elements
+            if (document.getElementById('cartPopup')) status.push('✅ Cart popup element');
+            else status.push('❌ Cart popup element');
+            
+            if (document.getElementById('openCartBtn')) status.push('✅ Open cart button');
+            else status.push('❌ Open cart button');
+            
+            statusDiv.innerHTML = status.join('<br>');
+        }
+        
+        // Update status setelah main.js dimuat
+        setTimeout(updateTestStatus, 1000);
+        
+        console.log('Test page loaded');
+    </script>
+    
+    <!-- Load main.js -->
+    <script src="main.js"></script>
+    
+    <script>
+        // Test setelah main.js dimuat
+        setTimeout(() => {
+            updateTestStatus();
+            console.log('Main.js loaded, running tests...');
+            
+            // Test add to cart
+            setTimeout(() => {
+                const addBtns = document.querySelectorAll('.add-to-cart');
+                if (addBtns.length > 0) {
+                    console.log(`Found ${addBtns.length} add-to-cart buttons`);
+                } else {
+                    console.error('No add-to-cart buttons found');
+                }
+            }, 500);
+        }, 1500);
+    </script>
+</body>
+</html>

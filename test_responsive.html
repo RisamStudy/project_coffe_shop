@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Responsivitas - Coffee Shop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .device-test {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .device-test h3 {
+            color: #c49b3f;
+            margin-top: 0;
+        }
+        
+        .iframe-container {
+            border: 2px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+            position: relative;
+        }
+        
+        .iframe-container::before {
+            content: attr(data-device);
+            position: absolute;
+            top: -25px;
+            left: 0;
+            background: #333;
+            color: white;
+            padding: 2px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        
+        iframe {
+            border: none;
+            display: block;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .controls button {
+            background: #c49b3f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .controls button:hover {
+            background: #a78432;
+        }
+        
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 Test Responsivitas Coffee Shop</h1>
+        
+        <div class="info">
+            <h3>📱 Cara Test:</h3>
+            <ul>
+                <li>Klik tombol device untuk melihat tampilan di berbagai ukuran</li>
+                <li>Test fitur keranjang di setiap ukuran layar</li>
+                <li>Pastikan semua tombol dapat diklik dengan mudah</li>
+                <li>Periksa layout tidak tumpang tindih</li>
+            </ul>
+        </div>
+        
+        <div class="controls">
+            <button onclick="setDevice('desktop', 1200, 800)">🖥️ Desktop (1200px)</button>
+            <button onclick="setDevice('laptop', 1024, 768)">💻 Laptop (1024px)</button>
+            <button onclick="setDevice('tablet-landscape', 768, 1024)">📱 Tablet Landscape (768px)</button>
+            <button onclick="setDevice('tablet-portrait', 600, 800)">📱 Tablet Portrait (600px)</button>
+            <button onclick="setDevice('mobile-large', 480, 800)">📱 Mobile Large (480px)</button>
+            <button onclick="setDevice('mobile-small', 320, 568)">📱 Mobile Small (320px)</button>
+        </div>
+        
+        <div class="device-test">
+            <div class="iframe-container" id="iframe-container" data-device="Desktop">
+                <iframe id="test-iframe" src="index.php" width="1200" height="800"></iframe>
+            </div>
+        </div>
+        
+        <div class="info">
+            <h3>✅ Checklist Test:</h3>
+            <ul>
+                <li>[ ] Menu cards tampil rapi tanpa tumpang tindih</li>
+                <li>[ ] Tombol "Tambah ke Keranjang" berfungsi</li>
+                <li>[ ] Tombol "🛒 Lihat Keranjang" berfungsi</li>
+                <li>[ ] Popup keranjang dapat dibuka/tutup</li>
+                <li>[ ] Quantity control (+/-) berfungsi</li>
+                <li>[ ] Layout responsive di semua device</li>
+                <li>[ ] Text dapat dibaca dengan jelas</li>
+                <li>[ ] Tombol cukup besar untuk touch</li>
+                <li>[ ] Scroll smooth dan tidak ada horizontal scroll</li>
+                <li>[ ] Testimoni tampil dengan benar</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        function setDevice(deviceName, width, height) {
+            const iframe = document.getElementById('test-iframe');
+            const container = document.getElementById('iframe-container');
+            
+            iframe.width = width;
+            iframe.height = height;
+            container.setAttribute('data-device', deviceName + ` (${width}x${height})`);
+            
+            // Reload iframe to ensure proper rendering
+            iframe.src = iframe.src;
+        }
+        
+        // Auto-refresh iframe every 30 seconds to get latest changes
+        setInterval(() => {
+            const iframe = document.getElementById('test-iframe');
+            iframe.src = iframe.src;
+        }, 30000);
+    </script>
+</body>
+</html>

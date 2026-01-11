@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Default Avatar</title>
+</head>
+<body>
+    <h2>Cara Membuat Default Avatar:</h2>
+    
+    <h3>Opsi 1: Download dari placeholder online</h3>
+    <p>Klik kanan pada gambar di bawah dan "Save Image As" dengan nama "default.jpg" ke folder img/user/</p>
+    <img src="https://via.placeholder.com/100x100/cccccc/666666?text=User" alt="Default Avatar">
+    
+    <h3>Opsi 2: Buat dengan Canvas (otomatis)</h3>
+    <canvas id="canvas" width="100" height="100" style="border: 1px solid #ccc;"></canvas>
+    <br><br>
+    <button onclick="downloadCanvas()">Download default.jpg</button>
+    
+    <script>
+        // Buat avatar default dengan canvas
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Background abu-abu
+        ctx.fillStyle = '#cccccc';
+        ctx.fillRect(0, 0, 100, 100);
+        
+        // Text "User"
+        ctx.fillStyle = '#666666';
+        ctx.font = '16px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('User', 50, 55);
+        
+        function downloadCanvas() {
+            const link = document.createElement('a');
+            link.download = 'default.jpg';
+            link.href = canvas.toDataURL('image/jpeg');
+            link.click();
+        }
+    </script>
+    
+    <h3>Opsi 3: Copy file yang sudah ada</h3>
+    <p>Copy salah satu file dari img/user/ dan rename menjadi default.jpg</p>
+</body>
+</html>

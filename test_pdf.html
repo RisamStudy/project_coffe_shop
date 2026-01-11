@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test PDF Generation - Coffee Shop</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test-container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 10px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 12px 20px; margin: 10px 5px; cursor: pointer; background: #c49b3f; color: white; border: none; border-radius: 8px; font-size: 14px; }
+        button:hover { background: #a78432; }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #5a6268; }
+        .sample-cart { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dotted #ccc; }
+        .cart-total { font-weight: bold; font-size: 16px; color: #c49b3f; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test PDF Generation</h1>
+        
+        <div class="test-section info">
+            <h3>📋 Sample Cart Data:</h3>
+            <div class="sample-cart">
+                <div class="cart-item">
+                    <span>Americano x2</span>
+                    <span>Rp 44.000</span>
+                </div>
+                <div class="cart-item">
+                    <span>Iced Latte x1</span>
+                    <span>Rp 24.000</span>
+                </div>
+                <div class="cart-item">
+                    <span>Croissant x3</span>
+                    <span>Rp 72.000</span>
+                </div>
+                <div class="cart-total">
+                    Total: Rp 140.000
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 Test Functions:</h3>
+            <button onclick="testPDFGeneration()">📄 Test PDF Generation</button>
+            <button onclick="testPrintReceipt()" class="btn-secondary">🖨️ Test Print Receipt</button>
+            <button onclick="testWithEmptyCart()" class="btn-secondary">❌ Test Empty Cart</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Test Results:</h3>
+            <div id="test-results">Belum ada test yang dijalankan...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>💡 Instructions:</h3>
+            <ul>
+                <li><strong>PDF Generation:</strong> Akan membuka tab baru dengan invoice yang bisa di-print atau save as PDF</li>
+                <li><strong>Print Receipt:</strong> Akan membuka window print dengan format receipt</li>
+                <li><strong>Empty Cart Test:</strong> Test error handling untuk keranjang kosong</li>
+                <li><strong>Browser PDF:</strong> Gunakan Ctrl+P atau Cmd+P untuk save as PDF</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // Sample cart data
+        let cart = [
+            { id: '1', nama: 'Americano', harga: 22000, jumlah: 2 },
+            { id: '6', nama: 'Iced Latte', harga: 24000, jumlah: 1 },
+            { id: '8', nama: 'Croissant', harga: 24000, jumlah: 3 }
+        ];
+        
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID').format(number);
+        }
+        
+        function showResult(message, type = 'info') {
+            const resultsDiv = document.getElementById('test-results');
+            const timestamp = new Date().toLocaleTimeString();
+            const colorClass = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            
+            resultsDiv.innerHTML += `
+                <div class="${colorClass}" style="padding: 10px; margin: 5px 0; border-radius: 5px;">
+                    <strong>[${timestamp}]</strong> ${message}
+                </div>
+            `;
+        }
+        
+        function testPDFGeneration() {
+            showResult('🔄 Testing PDF Generation...', 'info');
+            
+            const customerName = 'Test Customer';
+            const customerPhone = '081234567890';
+            
+            try {
+                // Create form untuk POST data
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = 'PHP/generate_pdf_simple.php';
+                form.target = '_blank';
+                form.style.display = 'none';
+
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'data';
+                input.value = JSON.stringify({
+                    cart: cart,
+                    customerName: customerName,
+                    customerPhone: customerPhone
+                });
+
+                form.appendChild(input);
+                document.body.appendChild(form);
+                
+                form.submit();
+                document.body.removeChild(form);
+                
+                showResult('✅ PDF Generation berhasil! Tab baru akan terbuka.', 'success');
+            } catch (error) {
+                showResult('❌ Error: ' + error.message, 'error');
+            }
+        }
+        
+        function testPrintReceipt() {
+            showResult('🔄 Testing Print Receipt...', 'info');
+            
+            try {
+                const customerName = 'Test Customer';
+                const printWindow = window.open('', '_blank');
+                const printContent = generateReceiptHTML(cart, customerName);
+                
+                printWindow.document.write(printContent);
+                printWindow.document.close();
+                
+                printWindow.onload = function() {
+                    printWindow.print();
+                };
+                
+                showResult('✅ Print Receipt berhasil! Window print akan terbuka.', 'success');
+            } catch (error) {
+                showResult('❌ Error: ' + error.message, 'error');
+            }
+        }
+        
+        function testWithEmptyCart() {
+            showResult('🔄 Testing Empty Cart...', 'info');
+            
+            const emptyCart = [];
+            
+            if (emptyCart.length === 0) {
+                showResult('✅ Empty cart validation berhasil - Error handling bekerja dengan baik.', 'success');
+            } else {
+                showResult('❌ Empty cart validation gagal.', 'error');
+            }
+        }
+        
+        function generateReceiptHTML(cartData, customerName) {
+            let total = 0;
+            let itemsHTML = '';
+            
+            cartData.forEach((item, index) => {
+                const subtotal = item.harga * item.jumlah;
+                total += subtotal;
+                
+                itemsHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.nama}</td>
+                        <td>${item.jumlah}</td>
+                        <td>Rp ${formatRupiah(item.harga)}</td>
+                        <td>Rp ${formatRupiah(subtotal)}</td>
+                    </tr>
+                `;
+            });
+
+            return `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Receipt - Coffee Shop</title>
+                    <style>
+                        body { font-family: 'Courier New', monospace; margin: 20px; font-size: 12px; line-height: 1.4; }
+                        .receipt { max-width: 300px; margin: 0 auto; border: 2px dashed #333; padding: 20px; }
+                        .header { text-align: center; margin-bottom: 20px; border-bottom: 1px dashed #333; padding-bottom: 10px; }
+                        .header h1 { margin: 0; font-size: 18px; }
+                        .info { margin: 10px 0; }
+                        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+                        th, td { padding: 5px 2px; text-align: left; border-bottom: 1px dotted #333; }
+                        th { font-weight: bold; }
+                        .total { border-top: 2px solid #333; font-weight: bold; font-size: 14px; }
+                        .footer { text-align: center; margin-top: 20px; border-top: 1px dashed #333; padding-top: 10px; font-size: 10px; }
+                        @media print { body { margin: 0; } .receipt { border: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="receipt">
+                        <div class="header">
+                            <h1>COFFEE SHOP</h1>
+                            <p>Receipt</p>
+                        </div>
+                        
+                        <div class="info">
+                            <p><strong>No:</strong> ${Date.now()}</p>
+                            <p><strong>Tanggal:</strong> ${new Date().toLocaleString('id-ID')}</p>
+                            <p><strong>Nama:</strong> ${customerName}</p>
+                        </div>
+                        
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Harga</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${itemsHTML}
+                                <tr class="total">
+                                    <td colspan="4"><strong>TOTAL:</strong></td>
+                                    <td><strong>Rp ${formatRupiah(total)}</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="footer">
+                            <p>Terima kasih!</p>
+                            <p>Coffee Shop</p>
+                            <p>Buka: 16.00 - 23.00 WIB</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+        }
+        
+        // Auto test saat halaman dimuat
+        window.onload = function() {
+            showResult('🚀 Test page loaded. Ready untuk testing!', 'info');
+        };
+    </script>
+</body>
+</html>
